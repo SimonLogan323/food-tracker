@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Food">
+  <title>Food Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <section id="auth" class="screen" hidden>
+    <h1>Food Tracker</h1>
+    <form id="auth-form" class="card">
+      <label>Email <input type="email" id="auth-email" autocomplete="email" required></label>
+      <label>Password <input type="password" id="auth-password" autocomplete="current-password" minlength="8" required></label>
+      <button type="submit" class="primary">Sign in</button>
+      <button type="button" id="signup-btn" class="link">New here? Create an account</button>
+      <p id="auth-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <main id="app" hidden>
+    <header class="top">
+      <button id="prev-day" class="icon" aria-label="Previous day">‹</button>
+      <h2 id="day-label">Today</h2>
+      <button id="next-day" class="icon" aria-label="Next day">›</button>
+    </header>
+
+    <section class="card totals">
+      <div class="big"><span id="t-cal">0</span><small> kcal</small></div>
+      <div class="macros">
+        <div><b id="t-protein">0</b><small>g protein</small></div>
+        <div><b id="t-fat">0</b><small>g fat</small></div>
+        <div><b id="t-carbs">0</b><small>g carbs</small></div>
+      </div>
+    </section>
+
+    <section id="entries"></section>
+
+    <!-- Review screen after a photo or search -->
+    <section id="review" class="card" hidden>
+      <h3>Check and log</h3>
+      <p class="hint">Fix the food or the grams if the guess is off. Numbers update as you edit.</p>
+      <div id="review-items"></div>
+      <label>Meal
+        <select id="review-meal">
+          <option value="breakfast">Breakfast</option>
+          <option value="lunch">Lunch</option>
+          <option value="dinner">Dinner</option>
+          <option value="snack">Snack</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="review-cancel">Cancel</button>
+        <button id="review-save" class="primary">Log it</button>
+      </div>
+    </section>
+
+    <section id="search-box" class="card" hidden>
+      <h3>Search foods</h3>
+      <form id="search-form" class="row">
+        <input id="search-q" type="search" placeholder="e.g. greek yogurt" required>
+        <button class="primary">Search</button>
+      </form>
+      <div id="search-results"></div>
+      <button id="search-close" class="link">Close</button>
+    </section>
+
+    <p id="status" class="msg"></p>
+
+    <nav class="bottom">
+      <label class="primary camera">
+        📷 Snap food
+        <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <button id="open-search">🔍 Search</button>
+      <button id="sign-out" class="link">Sign out</button>
+    </nav>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
