@@ -7,7 +7,9 @@
 //   -> top USDA matches, for manual search and for fixing a wrong guess.
 //
 // Secrets (Supabase > Edge Functions > Secrets): GEMINI_API_KEY, USDA_API_KEY.
-// Only signed-in users can call it (JWT verification is on by default).
+// Only signed-in users can call it.
+
+import { withSupabase } from "jsr:@supabase/server@^1";
 
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 const USDA_URL = "https://api.nal.usda.gov/fdc/v1/foods/search";
@@ -116,8 +118,8 @@ async function identify(imageB64: string, mime: string) {
   return (JSON.parse(text).foods ?? []) as { name: string; usda_query: string; grams: number }[];
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+// Only signed-in users (a valid user JWT) get through.
+const handler = withSupabase({ auth: "user" }, async (req: Request) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
   try {
@@ -147,3 +149,15 @@ Deno.serve(async (req) => {
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
 });
+
+// Answer CORS preflight ourselves and add CORS headers to every response,
+// including auth rejections, so the browser can read the error.
+export default {
+  fetch: async (req: Request) => {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+    const res = await handler(req);
+    const headers = new Headers(res.headers);
+    for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+    return new Response(res.body, { status: res.status, headers });
+  },
+};
