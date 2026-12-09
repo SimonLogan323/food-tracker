@@ -1,6 +1,6 @@
 // Minimal service worker: caches the app shell so it opens fast from the
 // home screen. Data always comes fresh from Supabase.
-const CACHE = "food-tracker-v1";
+const CACHE = "food-tracker-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-180.png"];
 
 self.addEventListener("install", (e) => {

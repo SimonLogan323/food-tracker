@@ -55,8 +55,41 @@ $("signup-btn").addEventListener("click", async () => {
     : data.session ? "" : "Check your email to confirm, then come back and sign in.";
 });
 
+$("link-btn").addEventListener("click", async () => {
+  const email = $("auth-email").value;
+  if (!email) { $("auth-msg").textContent = "Type your email first."; return; }
+  const { error } = await sb.auth.signInWithOtp({
+    email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
+  });
+  $("auth-msg").textContent = error ? error.message
+    : "Check your email and open the link on this device and in this browser.";
+});
+
 $("sign-out").addEventListener("click", () => sb.auth.signOut());
-sb.auth.onAuthStateChange((_evt, session) => showForSession(session));
+
+// Set or change the password (also shown after a password-reset link).
+$("open-password").addEventListener("click", () => { $("password-box").hidden = false; $("new-password").focus(); });
+$("password-cancel").addEventListener("click", () => { $("password-box").hidden = true; });
+$("password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $("new-password").value });
+  if (error) return status(error.message, true);
+  $("new-password").value = "";
+  $("password-box").hidden = true;
+  status("Password saved. Use it to sign in on your other devices.");
+});
+
+let shown = false;
+sb.auth.onAuthStateChange((evt, session) => {
+  if (evt === "PASSWORD_RECOVERY") $("password-box").hidden = false;
+  // Only redraw when signed-in state changes, not on every token refresh.
+  if (evt === "INITIAL_SESSION" || evt === "SIGNED_IN" || evt === "SIGNED_OUT") {
+    if (evt === "SIGNED_IN" && shown) return;
+    shown = !!session;
+    // Don't await inside the callback: supabase-js warns against it.
+    setTimeout(() => showForSession(session), 0);
+  }
+});
 
 // ---------- day view ----------
 $("prev-day").addEventListener("click", () => { day = addDays(day, -1); loadDay(); });
