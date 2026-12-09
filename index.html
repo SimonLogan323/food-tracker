@@ -22,6 +22,7 @@
       <label>Password <input type="password" id="auth-password" autocomplete="current-password" minlength="8" required></label>
       <button type="submit" class="primary">Sign in</button>
       <button type="button" id="signup-btn" class="link">New here? Create an account</button>
+      <button type="button" id="link-btn" class="link">Forgot password? Email me a sign-in link</button>
       <p id="auth-msg" class="msg"></p>
     </form>
   </section>
@@ -74,6 +75,17 @@
       <button id="search-close" class="link">Close</button>
     </section>
 
+    <section id="password-box" class="card" hidden>
+      <h3>Set a password</h3>
+      <form id="password-form">
+        <label>New password <input type="password" id="new-password" autocomplete="new-password" minlength="8" required></label>
+        <div class="row">
+          <button type="button" id="password-cancel">Cancel</button>
+          <button class="primary">Save password</button>
+        </div>
+      </form>
+    </section>
+
     <p id="status" class="msg"></p>
 
     <nav class="bottom">
@@ -82,6 +94,7 @@
         <input id="photo" type="file" accept="image/*" capture="environment" hidden>
       </label>
       <button id="open-search">🔍 Search</button>
+      <button id="open-password" class="link">Password</button>
       <button id="sign-out" class="link">Sign out</button>
     </nav>
   </main>
